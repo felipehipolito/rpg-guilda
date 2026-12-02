@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Campanhas · {% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+    <h1>Campanhas</h1>
+    <a class="btn" href="{{ url_for('nova_campanha') }}">Nova campanha</a>
+</div>
+
+{% if campanhas %}
+<ul class="linhas">
+    {% for c in campanhas %}
+    <li>
+        <div class="linha-texto">
+            <a class="linha-titulo" href="{{ url_for('campanha', id_campanha=c['id_campanha']) }}">{{ c['nome'] }}</a>
+            {% if c['descricao'] %}<p class="linha-desc">{{ c['descricao'] }}</p>{% endif %}
+        </div>
+        <div class="linha-meta">
+            {{ c['total_personagens'] }} {{ 'personagem' if c['total_personagens'] == 1 else 'personagens' }}
+            <span class="suave">desde {{ c['data_criacao']|data_br }}</span>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<div class="vazio">
+    <h2>Nenhuma campanha ainda</h2>
+    <p>Crie a primeira para começar a montar a mesa e as fichas.</p>
+    <p><a class="btn" href="{{ url_for('nova_campanha') }}">Criar campanha</a></p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Erro {{ erro.code }} · {% endblock %}
+{% block conteudo %}
+<div class="vazio">
+    <h1>{% if erro.code == 404 %}Página não encontrada{% else %}Algo deu errado{% endif %}</h1>
+    <p>{% if erro.code == 404 %}O endereço não existe ou pertence a outra conta.{% else %}{{ erro.description }}{% endif %}</p>
+    <p><a class="btn" href="{{ url_for('inicio') }}">Voltar ao início</a></p>
+</div>
+{% endblock %}

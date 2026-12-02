@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}{{ campanha['nome'] }} · {% endblock %}
+{% block conteudo %}
+<p class="migalha"><a href="{{ url_for('campanhas') }}">Campanhas</a></p>
+<div class="cabecalho">
+    <h1>{{ campanha['nome'] }}</h1>
+    <div class="acoes-topo">
+        <a class="btn btn-sec" href="{{ url_for('editar_campanha', id_campanha=campanha['id_campanha']) }}">Editar</a>
+        <form method="post" action="{{ url_for('excluir_campanha', id_campanha=campanha['id_campanha']) }}"
+              data-confirm="Excluir a campanha “{{ campanha['nome'] }}” e todos os personagens dela?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn-perigo" type="submit">Excluir</button>
+        </form>
+    </div>
+</div>
+{% if campanha['descricao'] %}<p class="lead">{{ campanha['descricao'] }}</p>{% endif %}
+
+<div class="cabecalho cabecalho-secao">
+    <h2>Personagens da mesa</h2>
+    <a class="btn" href="{{ url_for('novo_personagem', campanha=campanha['id_campanha']) }}">Novo personagem</a>
+</div>
+{% if personagens %}
+<ul class="linhas">
+    {% for p in personagens %}
+    <li>
+        <div class="linha-texto">
+            <a class="linha-titulo" href="{{ url_for('ficha', id_personagem=p['id_personagem']) }}">{{ p['nome'] }}</a>
+            <p class="linha-desc">{{ p['classe_nome'] }}, nível {{ p['nivel'] }}</p>
+        </div>
+        <div class="linha-meta">
+            <span class="vida">Vida {{ p['vida'] }}</span>
+            <span class="mana">Mana {{ p['mana'] }}</span>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<div class="vazio"><p>Ninguém sentou à mesa ainda. Crie o primeiro personagem desta campanha.</p></div>
+{% endif %}
+{% endblock %}

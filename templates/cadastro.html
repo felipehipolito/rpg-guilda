@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Criar conta · {% endblock %}
+{% block conteudo %}
+<section class="auth">
+    <h1>Criar conta</h1>
+    <p class="lead">Mestres e jogadores usam o mesmo cadastro. Quem cria a campanha é o mestre dela.</p>
+    <form method="post" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="nome">Nome</label>
+        <input id="nome" name="nome" value="{{ form.get('nome', '') }}" maxlength="100" autocomplete="name" required autofocus>
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" value="{{ form.get('email', '') }}" maxlength="100" autocomplete="email" required>
+        <label for="senha">Senha <span class="dica">mínimo de 6 caracteres</span></label>
+        <input id="senha" name="senha" type="password" minlength="6" autocomplete="new-password" required>
+        <label for="confirmar">Repita a senha</label>
+        <input id="confirmar" name="confirmar" type="password" minlength="6" autocomplete="new-password" required>
+        <div class="acoes"><button class="btn" type="submit">Criar conta</button></div>
+    </form>
+    <p class="nota">Já tem conta? <a href="{{ url_for('login') }}">Entrar</a>.</p>
+</section>
+{% endblock %}

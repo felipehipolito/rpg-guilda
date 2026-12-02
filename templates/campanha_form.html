@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% set editando = campanha and campanha.get('id_campanha') %}
+{% block titulo %}{{ 'Editar campanha' if editando else 'Nova campanha' }} · {% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><h1>{{ 'Editar campanha' if editando else 'Nova campanha' }}</h1></div>
+<form method="post" class="form form-largo">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="nome">Nome</label>
+    <input id="nome" name="nome" maxlength="100" value="{{ campanha.get('nome') or '' if campanha else '' }}" required autofocus>
+    <label for="descricao">Descrição <span class="dica">opcional</span></label>
+    <textarea id="descricao" name="descricao" rows="5" maxlength="2000">{{ campanha.get('descricao') or '' if campanha else '' }}</textarea>
+    <div class="acoes">
+        <button class="btn" type="submit">{{ 'Salvar alterações' if editando else 'Criar campanha' }}</button>
+        <a class="btn-link" href="{{ url_for('campanha', id_campanha=campanha.get('id_campanha')) if editando else url_for('campanhas') }}">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

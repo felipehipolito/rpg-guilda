@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Personagens · {% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+    <h1>Personagens</h1>
+    <a class="btn" href="{{ url_for('novo_personagem') }}">Novo personagem</a>
+</div>
+{% if personagens %}
+<div class="rolagem">
+<table class="tabela">
+    <thead><tr><th>Nome</th><th>Classe</th><th class="num">Nível</th><th class="num">Vida</th><th class="num">Mana</th><th>Campanha</th></tr></thead>
+    <tbody>
+    {% for p in personagens %}
+        <tr>
+            <td><a href="{{ url_for('ficha', id_personagem=p['id_personagem']) }}">{{ p['nome'] }}</a></td>
+            <td>{{ p['classe_nome'] }}</td>
+            <td class="num">{{ p['nivel'] }}</td>
+            <td class="num vida">{{ p['vida'] }}</td>
+            <td class="num mana">{{ p['mana'] }}</td>
+            <td><a href="{{ url_for('campanha', id_campanha=p['id_campanha']) }}">{{ p['campanha_nome'] }}</a></td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<div class="vazio">
+    <h2>Nenhum personagem ainda</h2>
+    <p>Fichas ficam dentro de uma campanha. Crie um personagem para começar.</p>
+    <p><a class="btn" href="{{ url_for('novo_personagem') }}">Criar personagem</a></p>
+</div>
+{% endif %}
+{% endblock %}

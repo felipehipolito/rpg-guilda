@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block titulo %}{{ cfg['titulo'] }} · {% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+    <div>
+        <h1>{{ cfg['titulo'] }}</h1>
+        <p class="subtitulo">{{ cfg['ajuda'] }}</p>
+    </div>
+</div>
+
+<section class="painel" aria-labelledby="h-form">
+    <h2 id="h-form">{{ 'Editar ' ~ cfg['singular'] if editando else 'Cadastrar ' ~ cfg['singular'] }}</h2>
+    <form method="post"
+          action="{{ url_for('editar_catalogo', tipo=tipo, id_registro=editando[cfg['pk']]) if editando else url_for('catalogo', tipo=tipo) }}"
+          class="form form-largo">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        {% for col, rotulo, kind, obrigatorio in cfg['campos'] %}
+            <label for="f-{{ col }}">{{ rotulo }}{% if not obrigatorio %} <span class="dica">opcional</span>{% endif %}</label>
+            {% if kind == 'textarea' %}
+                <textarea id="f-{{ col }}" name="{{ col }}" rows="3" maxlength="2000">{{ form[col] if form and form[col] is not none else '' }}</textarea>
+            {% elif kind == 'number' %}
+                <input id="f-{{ col }}" name="{{ col }}" type="number" min="0" value="{{ form[col] if form and form[col] is not none else 0 }}">
+            {% else %}
+                <input id="f-{{ col }}" name="{{ col }}" maxlength="{{ 50 if col == 'tipo' else 100 }}" value="{{ form[col] if form and form[col] is not none else '' }}"
+                       {% if col == 'tipo' %}list="tipos" placeholder="Arma, Armadura, Consumível…"{% endif %}
+                       {% if obrigatorio %}required{% endif %}>
+            {% endif %}
+        {% endfor %}
+        {% if tipo == 'itens' %}
+        <datalist id="tipos"><option>Arma</option><option>Armadura</option><option>Consumível</option><option>Equipamento</option><option>Acessório</option><option>Tesouro</option></datalist>
+        {% endif %}
+        <div class="acoes">
+            <button class="btn" type="submit">{{ 'Salvar alterações' if editando else 'Cadastrar' }}</button>
+            {% if editando %}<a class="btn-link" href="{{ url_for('catalogo', tipo=tipo) }}">Cancelar</a>{% endif %}
+        </div>
+    </form>
+</section>
+
+<h2 class="titulo-lista">{{ registros|length }} {{ 'cadastrado' if registros|length == 1 else 'cadastrados' }}</h2>
+{% if registros %}
+<ul class="linhas">
+    {% for r in registros %}
+    <li>
+        <div class="linha-texto">
+            <strong class="linha-titulo-simples">{{ r['nome'] }}</strong>
+            {% if tipo == 'itens' and r['tipo'] %}<span class="suave"> {{ r['tipo'] }}</span>{% endif %}
+            {% if r['descricao'] %}<p class="linha-desc">{{ r['descricao'] }}</p>{% endif %}
+            {% if tipo == 'habilidades' %}<p class="linha-desc">Dano {{ r['dano'] }}, custo de {{ r['custo_mana'] }} de mana</p>{% endif %}
+        </div>
+        <div class="linha-acoes">
+            <a class="btn-link" href="{{ url_for('editar_catalogo', tipo=tipo, id_registro=r[cfg['pk']]) }}#h-form">Editar</a>
+            <form method="post" action="{{ url_for('excluir_catalogo', tipo=tipo, id_registro=r[cfg['pk']]) }}"
+                  data-confirm="Excluir “{{ r['nome'] }}”?{% if tipo != 'classes' %} Ele sairá das fichas que o usam.{% endif %}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="btn-link perigo" type="submit">Excluir</button>
+            </form>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<div class="vazio"><p>Nada cadastrado ainda. Use o formulário acima.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Editar ficha' if editando else 'Novo personagem' }} · {% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><h1>{{ 'Editar ficha' if editando else 'Novo personagem' }}</h1></div>
+<form method="post" class="form form-largo">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="nome">Nome</label>
+    <input id="nome" name="nome" maxlength="100" value="{{ personagem.get('nome') or '' }}" required autofocus>
+
+    <div class="grade-campos">
+        <div>
+            <label for="id_campanha">Campanha</label>
+            <select id="id_campanha" name="id_campanha" required>
+                {% for c in campanhas %}
+                <option value="{{ c['id_campanha'] }}" {% if personagem.get('id_campanha')|string == c['id_campanha']|string %}selected{% endif %}>{{ c['nome'] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="id_classe">Classe</label>
+            <select id="id_classe" name="id_classe" required>
+                {% for cl in classes %}
+                <option value="{{ cl['id_classe'] }}" {% if personagem.get('id_classe')|string == cl['id_classe']|string %}selected{% endif %}>{{ cl['nome'] }}</option>
+                {% endfor %}
+            </select>
+            <p class="dica-baixo">Falta uma classe? <a href="{{ url_for('catalogo', tipo='classes') }}">Cadastre aqui</a>.</p>
+        </div>
+    </div>
+
+    <div class="grade-campos tres">
+        <div><label for="nivel">Nível</label>
+            <input id="nivel" name="nivel" type="number" min="1" value="{{ personagem.get('nivel', 1) }}" required></div>
+        <div><label for="vida">Vida</label>
+            <input id="vida" name="vida" type="number" min="0" value="{{ personagem.get('vida', 20) }}" required></div>
+        <div><label for="mana">Mana</label>
+            <input id="mana" name="mana" type="number" min="0" value="{{ personagem.get('mana', 10) }}" required></div>
+    </div>
+
+    <div class="acoes">
+        <button class="btn" type="submit">{{ 'Salvar alterações' if editando else 'Criar personagem' }}</button>
+        <a class="btn-link" href="{{ url_for('ficha', id_personagem=personagem.get('id_personagem')) if editando else url_for('personagens') }}">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

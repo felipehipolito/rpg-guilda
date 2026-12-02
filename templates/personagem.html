@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block titulo %}{{ p['nome'] }} · {% endblock %}
+{% block conteudo %}
+<p class="migalha">
+    <a href="{{ url_for('campanhas') }}">Campanhas</a> /
+    <a href="{{ url_for('campanha', id_campanha=p['id_campanha']) }}">{{ p['campanha_nome'] }}</a>
+</p>
+
+<div class="cabecalho">
+    <div>
+        <h1>{{ p['nome'] }}</h1>
+        <p class="subtitulo">{{ p['classe_nome'] }}</p>
+    </div>
+    <div class="acoes-topo">
+        <a class="btn btn-sec" href="{{ url_for('editar_personagem', id_personagem=p['id_personagem']) }}">Editar</a>
+        <form method="post" action="{{ url_for('excluir_personagem', id_personagem=p['id_personagem']) }}"
+              data-confirm="Excluir {{ p['nome'] }} definitivamente?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn-perigo" type="submit">Excluir</button>
+        </form>
+    </div>
+</div>
+
+{% set ajustar = url_for('ajustar_atributo', id_personagem=p['id_personagem']) %}
+<section class="ficha" aria-label="Atributos de {{ p['nome'] }}">
+    <div class="atributo">
+        <h2>Nível</h2>
+        <output class="numero" data-valor="nivel">{{ p['nivel'] }}</output>
+        <div class="passos">
+            <button type="button" data-ajuste data-url="{{ ajustar }}" data-campo="nivel" data-delta="-1" aria-label="Diminuir nível">−1</button>
+            <button type="button" data-ajuste data-url="{{ ajustar }}" data-campo="nivel" data-delta="1" aria-label="Aumentar nível">+1</button>
+        </div>
+    </div>
+    <div class="atributo atributo-vida">
+        <h2>Vida</h2>
+        <output class="numero" data-valor="vida">{{ p['vida'] }}</output>
+        <div class="passos">
+            <button type="button" data-ajuste data-url="{{ ajustar }}" data-campo="vida" data-delta="-5" aria-label="Perder 5 de vida">−5</button>
+            <button type="button" data-ajuste data-url="{{ ajustar }}" data-campo="vida" data-delta="-1" aria-label="Perder 1 de vida">−1</button>
+            <button type="button" data-ajuste data-url="{{ ajustar }}" data-campo="vida" data-delta="1" aria-label="Recuperar 1 de vida">+1</button>
+            <button type="button" data-ajuste data-url="{{ ajustar }}" data-campo="vida" data-delta="5" aria-label="Recuperar 5 de vida">+5</button>
+        </div>
+    </div>
+    <div class="atributo atributo-mana">
+        <h2>Mana</h2>
+        <output class="numero" data-valor="mana">{{ p['mana'] }}</output>
+        <div class="passos">
+            <button type="button" data-ajuste data-url="{{ ajustar }}" data-campo="mana" data-delta="-5" aria-label="Gastar 5 de mana">−5</button>
+            <button type="button" data-ajuste data-url="{{ ajustar }}" data-campo="mana" data-delta="-1" aria-label="Gastar 1 de mana">−1</button>
+            <button type="button" data-ajuste data-url="{{ ajustar }}" data-campo="mana" data-delta="1" aria-label="Recuperar 1 de mana">+1</button>
+            <button type="button" data-ajuste data-url="{{ ajustar }}" data-campo="mana" data-delta="5" aria-label="Recuperar 5 de mana">+5</button>
+        </div>
+    </div>
+</section>
+{% if p['classe_descricao'] %}<p class="nota-classe">{{ p['classe_descricao'] }}</p>{% endif %}
+
+<div class="duas-colunas">
+    <section aria-labelledby="h-hab">
+        <h2 id="h-hab">Habilidades</h2>
+        {% if habilidades %}
+        <ul class="linhas compacto">
+            {% for h in habilidades %}
+            <li>
+                <div class="linha-texto">
+                    <strong>{{ h['nome'] }}</strong>
+                    <p class="linha-desc">{{ h['descricao'] or 'Sem descrição.' }}</p>
+                    <p class="linha-desc">Dano {{ h['dano'] }}, custo de {{ h['custo_mana'] }} de mana</p>
+                </div>
+                <div class="linha-acoes">
+                    <button type="button" class="btn btn-peq" data-usar
+                            data-url="{{ url_for('usar_habilidade', id_personagem=p['id_personagem'], id_habilidade=h['id_habilidade']) }}">Usar</button>
+                    <form method="post" action="{{ url_for('remover_habilidade', id_personagem=p['id_personagem'], id_habilidade=h['id_habilidade']) }}"
+                          data-confirm="Tirar “{{ h['nome'] }}” da ficha?">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button class="btn-link perigo" type="submit">Remover</button>
+                    </form>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="suave">Nenhuma habilidade na ficha.</p>
+        {% endif %}
+
+        {% if habilidades_livres %}
+        <details class="adicionar">
+            <summary>Adicionar habilidades</summary>
+            <form method="post" action="{{ url_for('associar_habilidade', id_personagem=p['id_personagem']) }}" class="form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <fieldset>
+                    <legend>Marque uma ou mais</legend>
+                    {% for h in habilidades_livres %}
+                    <label class="marcar"><input type="checkbox" name="id_habilidade" value="{{ h['id_habilidade'] }}"> {{ h['nome'] }} <span class="suave">({{ h['custo_mana'] }} de mana)</span></label>
+                    {% endfor %}
+                </fieldset>
+                <div class="acoes"><button class="btn btn-sec" type="submit">Adicionar à ficha</button></div>
+            </form>
+        </details>
+        {% else %}
+        <p class="dica-baixo">Todas as habilidades já estão na ficha. <a href="{{ url_for('catalogo', tipo='habilidades') }}">Cadastre uma nova</a>.</p>
+        {% endif %}
+    </section>
+
+    <section aria-labelledby="h-inv">
+        <h2 id="h-inv">Inventário</h2>
+        {% if inventario %}
+        <ul class="linhas compacto">
+            {% for i in inventario %}
+            <li data-linha-item>
+                <div class="linha-texto">
+                    <strong>{{ i['nome'] }}</strong>
+                    {% if i['tipo'] %}<span class="suave"> {{ i['tipo'] }}</span>{% endif %}
+                    {% if i['descricao'] %}<p class="linha-desc">{{ i['descricao'] }}</p>{% endif %}
+                </div>
+                {% set base = url_for('ajustar_item', id_personagem=p['id_personagem'], id_item=i['id_item']) %}
+                <div class="linha-acoes">
+                    <div class="passos passos-peq">
+                        <button type="button" data-item data-url="{{ base }}" data-delta="-1" aria-label="Tirar uma unidade de {{ i['nome'] }}">−</button>
+                        <output class="qtd" data-qtd>{{ i['quantidade'] }}</output>
+                        <button type="button" data-item data-url="{{ base }}" data-delta="1" aria-label="Juntar uma unidade de {{ i['nome'] }}">+</button>
+                    </div>
+                    <form method="post" action="{{ url_for('remover_item', id_personagem=p['id_personagem'], id_item=i['id_item']) }}"
+                          data-confirm="Remover {{ i['nome'] }} do inventário?">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button class="btn-link perigo" type="submit">Remover</button>
+                    </form>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="suave">Inventário vazio.</p>
+        {% endif %}
+
+        <details class="adicionar">
+            <summary>Guardar item</summary>
+            {% if itens_todos %}
+            <form method="post" action="{{ url_for('adicionar_item', id_personagem=p['id_personagem']) }}" class="form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="grade-campos">
+                    <div>
+                        <label for="id_item">Item</label>
+                        <select id="id_item" name="id_item" required>
+                            {% for i in itens_todos %}<option value="{{ i['id_item'] }}">{{ i['nome'] }}{% if i['tipo'] %} ({{ i['tipo'] }}){% endif %}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="quantidade">Quantidade</label>
+                        <input id="quantidade" name="quantidade" type="number" min="1" value="1" required>
+                    </div>
+                </div>
+                <p class="dica-baixo">O item não está na lista? <a href="{{ url_for('catalogo', tipo='itens') }}">Cadastre um novo</a>.</p>
+                <div class="acoes"><button class="btn btn-sec" type="submit">Guardar no inventário</button></div>
+            </form>
+            {% else %}
+            <p class="dica-baixo">Ainda não há itens cadastrados. <a href="{{ url_for('catalogo', tipo='itens') }}">Cadastre o primeiro</a>.</p>
+            {% endif %}
+        </details>
+    </section>
+</div>
+{% endblock %}
